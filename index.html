@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syntora — Enterprise ERP for Construction & Infrastructure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Clash+Display:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+:root {
+  --white: #ffffff;
+  --off-white: #f7f7f5;
+  --cream: #f2f0eb;
+  --ink: #0a0a0a;
+  --ink-mid: #1a1a1a;
+  --ink-soft: #3d3d3d;
+  --ink-muted: #7a7a7a;
+  --ink-faint: #b8b8b8;
+  --purple: #6b21e8;
+  --purple-mid: #7c3aed;
+  --purple-light: #a78bfa;
+  --purple-pale: #ede9fe;
+  --blue: #1d4ed8;
+  --blue-mid: #3b82f6;
+  --blue-pale: #dbeafe;
+  --green: #16a34a;
+  --border: #e5e5e5;
+  --border-dark: #d0d0d0;
+}
+body { font-family: 'Instrument Sans', sans-serif; background: var(--white); color: var(--ink); overflow-x: hidden; line-height: 1.6; cursor: none; }
+.cursor { position: fixed; width: 10px; height: 10px; background: var(--purple); border-radius: 50%; pointer-events: none; z-index: 99999; transition: transform 0.1s ease; mix-blend-mode: multiply; }
+.cursor-follower { position: fixed; width: 36px; height: 36px; border: 1.5px solid var(--purple); border-radius: 50%; pointer-events: none; z-index: 99998; transition: all 0.18s ease; mix-blend-mode: multiply; opacity: 0.5; }
+h1,h2,h3,h4 { font-family: 'Clash Display', sans-serif; line-height: 1.05; letter-spacing: -0.025em; }
+
+/* NAVBAR */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 0 40px; border-bottom: 1px solid transparent; transition: all 0.4s ease; }
+nav.scrolled { background: rgba(255,255,255,0.94); backdrop-filter: blur(24px); border-bottom-color: var(--border); }
+.nav-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 68px; }
+.nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.logo-hex { width: 34px; height: 34px; background: var(--ink); border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: background 0.3s; }
+.nav-logo:hover .logo-hex { background: var(--purple); }
+.logo-hex svg { width: 18px; height: 18px; }
+.logo-text { font-family: 'Clash Display', sans-serif; font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
+.nav-links { display: flex; align-items: center; gap: 32px; }
+.nav-link { font-size: 14px; color: var(--ink-soft); text-decoration: none; transition: color 0.2s; font-weight: 500; }
+.nav-link:hover { color: var(--ink); }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.btn-text { font-size: 14px; font-weight: 500; color: var(--ink-soft); text-decoration: none; padding: 8px 14px; transition: color 0.2s; font-family: 'Instrument Sans', sans-serif; }
+.btn-text:hover { color: var(--ink); }
+.btn-outline { font-size: 13.5px; font-weight: 500; color: var(--ink); text-decoration: none; border: 1.5px solid var(--border-dark); border-radius: 100px; padding: 8px 18px; transition: all 0.25s ease; font-family: 'Instrument Sans', sans-serif; }
+.btn-outline:hover { border-color: var(--purple); color: var(--purple); }
+.btn-filled { font-size: 13.5px; font-weight: 500; color: white; text-decoration: none; background: var(--ink); border-radius: 100px; padding: 9px 20px; transition: all 0.25s ease; font-family: 'Instrument Sans', sans-serif; white-space: nowrap; }
+.btn-filled:hover { background: var(--purple); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(107,33,232,0.3); }
+
+/* HERO */
+#hero { min-height: 100vh; padding: 120px 40px 80px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 80px; max-width: 1280px; margin: 0 auto; position: relative; }
+.hero-left { position: relative; z-index: 1; }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--purple); margin-bottom: 24px; opacity: 0; animation: fadeUp 0.7s ease 0.1s forwards; }
+.eyebrow-line { width: 24px; height: 1.5px; background: var(--purple); }
+.hero-headline { font-family: 'Bebas Neue', sans-serif; font-size: clamp(72px, 8vw, 108px); line-height: 0.92; letter-spacing: 0.01em; color: var(--ink); margin-bottom: 28px; opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards; }
+.hero-headline .accent { color: var(--purple); display: block; }
+.hero-sub { font-size: 17px; color: var(--ink-muted); line-height: 1.75; max-width: 440px; margin-bottom: 40px; font-weight: 400; opacity: 0; animation: fadeUp 0.8s ease 0.3s forwards; }
+.hero-ctas { display: flex; align-items: center; gap: 14px; margin-bottom: 52px; opacity: 0; animation: fadeUp 0.8s ease 0.4s forwards; }
+.btn-hero-filled { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; background: var(--ink); color: white; font-size: 15px; font-weight: 500; border-radius: 100px; text-decoration: none; transition: all 0.3s ease; font-family: 'Instrument Sans', sans-serif; position: relative; overflow: hidden; }
+.btn-hero-filled::after { content: ''; position: absolute; inset: 0; background: var(--purple); transform: translateX(-101%); transition: transform 0.4s cubic-bezier(0.77,0,0.18,1); z-index: 0; }
+.btn-hero-filled span { position: relative; z-index: 1; }
+.btn-hero-filled:hover::after { transform: translateX(0); }
+.btn-hero-filled:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(107,33,232,0.25); }
+.btn-hero-ghost { display: inline-flex; align-items: center; gap: 6px; padding: 14px 24px; color: var(--ink-soft); font-size: 15px; font-weight: 500; border-radius: 100px; text-decoration: none; border: 1.5px solid var(--border-dark); transition: all 0.25s ease; font-family: 'Instrument Sans', sans-serif; }
+.btn-hero-ghost:hover { color: var(--ink); border-color: var(--ink); transform: translateY(-1px); }
+.hero-trust { display: flex; align-items: center; gap: 16px; opacity: 0; animation: fadeUp 0.8s ease 0.5s forwards; }
+.trust-avatars { display: flex; }
+.trust-avatar { width: 32px; height: 32px; border-radius: 50%; border: 2px solid white; margin-left: -8px; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; color: white; }
+.trust-avatar:first-child { margin-left: 0; }
+.av1 { background: linear-gradient(135deg, #7c3aed, #3b82f6); }
+.av2 { background: linear-gradient(135deg, #16a34a, #06b6d4); }
+.av3 { background: linear-gradient(135deg, #ea580c, #dc2626); }
+.av4 { background: linear-gradient(135deg, #0f172a, #1d4ed8); }
+.trust-text { font-size: 13px; color: var(--ink-muted); line-height: 1.4; }
+.trust-text strong { color: var(--ink); }
+
+/* Hero right visual */
+.hero-right { position: relative; opacity: 0; animation: fadeIn 1s ease 0.6s forwards; }
+.hero-visual-main { background: var(--off-white); border: 1px solid var(--border); border-radius: 20px; padding: 24px; position: relative; overflow: hidden; }
+.hero-visual-main::before { content: ''; position: absolute; top: -60px; right: -60px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(107,33,232,0.07), transparent 70%); pointer-events: none; }
+.vis-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.vis-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+.vis-badge { font-size: 10px; padding: 3px 9px; background: #dcfce7; color: #16a34a; border-radius: 100px; font-weight: 600; }
+.vis-big-num { font-family: 'Clash Display', sans-serif; font-size: 52px; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); line-height: 1; }
+.vis-sub { font-size: 12px; color: var(--ink-muted); margin-top: 4px; margin-bottom: 20px; }
+.vis-chart { display: flex; align-items: flex-end; gap: 5px; height: 80px; margin-bottom: 20px; }
+.vis-bar { flex: 1; border-radius: 4px 4px 0 0; background: var(--border); }
+.vis-bar.active { background: var(--purple); }
+.vis-metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.vis-metric { padding: 12px; background: white; border-radius: 10px; border: 1px solid var(--border); }
+.vis-metric-val { font-family: 'Clash Display', sans-serif; font-size: 18px; font-weight: 600; color: var(--ink); }
+.vis-metric-label { font-size: 10px; color: var(--ink-muted); margin-top: 2px; }
+.float-card { position: absolute; background: white; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.08); animation: cardFloat 5s ease-in-out infinite; white-space: nowrap; }
+.fc1 { top: -24px; right: 32px; animation-delay: 0s; }
+.fc2 { bottom: 24px; left: -28px; animation-delay: -2.5s; }
+@keyframes cardFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.fc-label { font-size: 10px; color: var(--ink-muted); margin-bottom: 4px; }
+.fc-value { font-family: 'Clash Display', sans-serif; font-size: 20px; font-weight: 600; color: var(--ink); }
+.fc-change { font-size: 11px; color: var(--green); font-weight: 500; }
+.hero-bg-circle { position: absolute; border-radius: 50%; pointer-events: none; }
+.hbc1 { width: 500px; height: 500px; right: -200px; top: 50%; transform: translateY(-50%); background: radial-gradient(circle, rgba(107,33,232,0.04) 0%, transparent 70%); z-index: 0; }
+.hbc2 { width: 300px; height: 300px; left: -100px; bottom: -100px; background: radial-gradient(circle, rgba(29,78,216,0.04) 0%, transparent 70%); z-index: 0; }
+
+/* MARQUEE */
+#marquee-strip { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 16px 0; overflow: hidden; background: var(--off-white); }
+.marquee-track { display: flex; width: max-content; animation: marqueeScroll 30s linear infinite; }
+.marquee-item { display: flex; align-items: center; gap: 10px; padding: 0 40px; font-size: 13px; font-weight: 600; color: var(--ink-faint); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.marquee-dot { width: 4px; height: 4px; background: var(--purple-light); border-radius: 50%; }
+@keyframes marqueeScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* STATS */
+#stats-bar { padding: 72px 40px; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+.stat-block { padding: 40px 32px; border-right: 1px solid var(--border); position: relative; }
+.stat-block:last-child { border-right: none; }
+.stat-block::before { content: ''; position: absolute; bottom: 0; left: 32px; width: 0; height: 2px; background: var(--purple); transition: width 0.6s ease; }
+.stat-block:hover::before { width: calc(100% - 64px); }
+.stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 64px; line-height: 1; color: var(--ink); letter-spacing: 0.02em; }
+.stat-num span { color: var(--purple); }
+.stat-desc { font-size: 14px; color: var(--ink-muted); margin-top: 8px; max-width: 200px; line-height: 1.5; }
+
+/* FEATURES (dark section) */
+#features { background: var(--ink); color: white; padding: 120px 40px; position: relative; overflow: hidden; }
+.features-container { max-width: 1280px; margin: 0 auto; }
+#features::before { content: 'PLATFORM'; font-family: 'Bebas Neue', sans-serif; font-size: 200px; color: rgba(255,255,255,0.02); position: absolute; top: -20px; right: -20px; letter-spacing: 0.05em; pointer-events: none; line-height: 1; }
+.feat-header { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: end; margin-bottom: 80px; }
+.feat-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--purple-light); margin-bottom: 20px; }
+.feat-eyebrow::before { content: ''; width: 20px; height: 1px; background: var(--purple-light); }
+.feat-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 6vw, 80px); line-height: 0.95; letter-spacing: 0.01em; color: white; }
+.feat-right-text { font-size: 16px; color: rgba(255,255,255,0.45); line-height: 1.75; padding-bottom: 12px; }
+.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+.b-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 18px; padding: 28px; transition: all 0.35s ease; position: relative; overflow: hidden; }
+.b-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(107,33,232,0.06), transparent); opacity: 0; transition: opacity 0.35s; }
+.b-card:hover { background: rgba(255,255,255,0.06); border-color: rgba(107,33,232,0.4); transform: translateY(-2px); }
+.b-card:hover::before { opacity: 1; }
+.b-wide { grid-column: span 7; }
+.b-narrow { grid-column: span 5; }
+.b-third { grid-column: span 4; }
+.b-tag { display: inline-block; padding: 3px 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 100px; margin-bottom: 16px; background: rgba(107,33,232,0.2); color: var(--purple-light); border: 1px solid rgba(107,33,232,0.3); }
+.b-tag.blue { background: rgba(59,130,246,0.15); color: #93c5fd; border-color: rgba(59,130,246,0.25); }
+.b-tag.cyan { background: rgba(6,182,212,0.12); color: #67e8f9; border-color: rgba(6,182,212,0.2); }
+.b-tag.green { background: rgba(22,163,74,0.12); color: #86efac; border-color: rgba(22,163,74,0.2); }
+.b-title { font-family: 'Clash Display', sans-serif; font-size: 22px; font-weight: 600; color: white; margin-bottom: 10px; letter-spacing: -0.02em; }
+.b-desc { font-size: 14px; color: rgba(255,255,255,0.45); line-height: 1.7; }
+.b-visual { margin-top: 20px; padding: 16px; background: rgba(0,0,0,0.25); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
+.data-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 12.5px; }
+.data-row:last-child { border-bottom: none; }
+.data-label { color: rgba(255,255,255,0.4); }
+.data-value { color: white; font-weight: 600; font-family: 'Clash Display', sans-serif; font-size: 14px; }
+.data-value.up { color: #86efac; }
+.data-value.warn { color: #fde68a; }
+.sparkline { display: flex; align-items: flex-end; gap: 4px; height: 48px; }
+.sp-bar { flex: 1; border-radius: 3px 3px 0 0; background: rgba(107,33,232,0.3); }
+.sp-bar.hi { background: var(--purple); }
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.t-chip { padding: 5px 12px; font-size: 11px; font-weight: 500; border: 1px solid rgba(255,255,255,0.1); border-radius: 100px; color: rgba(255,255,255,0.5); transition: all 0.2s; }
+.t-chip:hover { border-color: var(--purple-light); color: var(--purple-light); }
+
+/* MODULES */
+#modules { padding: 120px 40px; max-width: 1280px; margin: 0 auto; }
+.modules-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 64px; gap: 40px; }
+.mh-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 5.5vw, 76px); line-height: 0.95; letter-spacing: 0.01em; }
+.mh-sub { font-size: 16px; color: var(--ink-muted); max-width: 380px; line-height: 1.7; padding-bottom: 8px; }
+.modules-list { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+.module-item { padding: 28px 24px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); transition: all 0.3s ease; position: relative; overflow: hidden; }
+.module-item::before { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 3px; background: var(--purple); transition: width 0.4s cubic-bezier(0.77,0,0.18,1); }
+.module-item:hover::before { width: 100%; }
+.module-item:hover { background: var(--off-white); }
+.mod-num { font-family: 'Bebas Neue', sans-serif; font-size: 11px; color: var(--ink-faint); letter-spacing: 0.12em; margin-bottom: 16px; }
+.mod-icon { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--border-dark); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; transition: all 0.3s; }
+.module-item:hover .mod-icon { border-color: var(--purple); background: var(--purple-pale); }
+.mod-icon svg { width: 20px; height: 20px; stroke: var(--ink-soft); transition: stroke 0.3s; }
+.module-item:hover .mod-icon svg { stroke: var(--purple); }
+.mod-name { font-family: 'Clash Display', sans-serif; font-size: 15px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.01em; }
+.mod-desc { font-size: 12.5px; color: var(--ink-muted); line-height: 1.6; }
+
+/* USE CASES */
+#usecases { background: var(--cream); padding: 120px 40px; }
+.usecases-inner { max-width: 1280px; margin: 0 auto; }
+.uc-header { margin-bottom: 64px; }
+.uc-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--purple); margin-bottom: 16px; }
+.uc-eyebrow::before { content: ''; width: 20px; height: 1.5px; background: var(--purple); }
+.uc-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 5.5vw, 76px); line-height: 0.95; letter-spacing: 0.01em; max-width: 600px; }
+.uc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.uc-card { background: white; border: 1px solid var(--border); border-radius: 20px; padding: 36px; transition: all 0.35s ease; position: relative; overflow: hidden; }
+.uc-card::after { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--purple); transform: scaleY(0); transform-origin: top; transition: transform 0.4s cubic-bezier(0.77,0,0.18,1); }
+.uc-card:hover { transform: translateY(-4px); box-shadow: 0 24px 60px rgba(0,0,0,0.08); border-color: transparent; }
+.uc-card:hover::after { transform: scaleY(1); }
+.uc-num { font-family: 'Bebas Neue', sans-serif; font-size: 64px; line-height: 1; color: var(--border); margin-bottom: 20px; letter-spacing: 0.02em; }
+.uc-industry { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--purple); margin-bottom: 10px; }
+.uc-name { font-family: 'Clash Display', sans-serif; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 12px; }
+.uc-desc { font-size: 14.5px; color: var(--ink-muted); line-height: 1.7; margin-bottom: 20px; }
+.uc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.uc-chip { padding: 5px 12px; font-size: 11.5px; color: var(--ink-soft); background: var(--off-white); border: 1px solid var(--border); border-radius: 100px; }
+
+/* DASHBOARD */
+#dashboard { padding: 120px 40px; max-width: 1280px; margin: 0 auto; }
+.dash-header-text { text-align: center; margin-bottom: 64px; }
+.dash-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--purple); margin-bottom: 16px; }
+.dash-eyebrow::before { content: ''; width: 20px; height: 1.5px; background: var(--purple); }
+.dash-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 5.5vw, 76px); line-height: 0.95; letter-spacing: 0.01em; margin: 0 auto; }
+.dash-frame { background: var(--off-white); border: 1px solid var(--border); border-radius: 24px; padding: 12px; box-shadow: 0 40px 100px rgba(0,0,0,0.06); }
+.dash-frame-inner { background: white; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+.dash-topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--off-white); }
+.dash-dots { display: flex; gap: 6px; }
+.dash-dot { width: 11px; height: 11px; border-radius: 50%; }
+.dd-red { background: #ff5f57; }
+.dd-yellow { background: #febc2e; }
+.dd-green { background: #28c840; }
+.dash-url { font-size: 12px; color: var(--ink-muted); background: white; border: 1px solid var(--border); border-radius: 8px; padding: 5px 16px; flex: 1; max-width: 300px; margin: 0 16px; text-align: center; }
+.dash-layout { display: grid; grid-template-columns: 220px 1fr; min-height: 480px; }
+.dash-sidebar { border-right: 1px solid var(--border); padding: 20px 0; background: var(--off-white); }
+.ds-logo { padding: 4px 20px 20px; font-family: 'Clash Display', sans-serif; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.ds-nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: 13px; color: var(--ink-muted); cursor: default; border-radius: 8px; margin: 0 8px; transition: all 0.2s; }
+.ds-nav-item.active { background: white; color: var(--ink); font-weight: 500; border: 1px solid var(--border); }
+.ds-nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--purple); flex-shrink: 0; }
+.dash-main-area { padding: 24px; }
+.dm-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.dm-page-title { font-family: 'Clash Display', sans-serif; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.dm-actions { display: flex; gap: 8px; }
+.dm-btn { padding: 7px 14px; font-size: 12px; border-radius: 8px; font-weight: 500; cursor: default; }
+.dm-btn-out { border: 1px solid var(--border-dark); color: var(--ink-soft); background: white; }
+.dm-btn-fill { background: var(--ink); color: white; border: none; }
+.dm-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.dm-kpi { padding: 14px; background: var(--off-white); border-radius: 10px; border: 1px solid var(--border); }
+.dm-kpi-val { font-family: 'Clash Display', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.dm-kpi-lbl { font-size: 10px; color: var(--ink-muted); margin-top: 2px; }
+.dm-kpi-chg { font-size: 11px; font-weight: 600; margin-top: 6px; }
+.up { color: var(--green); }
+.dn { color: #dc2626; }
+.dm-bottom { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; }
+.dm-chart-box, .dm-list-box { padding: 16px; background: var(--off-white); border-radius: 10px; border: 1px solid var(--border); }
+.dm-box-title { font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 14px; }
+.dm-project-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+.dm-project-row:last-child { border-bottom: none; }
+.dm-proj-name { font-weight: 500; color: var(--ink); }
+.dm-proj-pct { color: var(--ink-muted); font-size: 11px; }
+.status-pill { font-size: 10px; padding: 2px 8px; border-radius: 100px; font-weight: 600; }
+.sp-green { background: #dcfce7; color: #16a34a; }
+.sp-yellow { background: #fef9c3; color: #ca8a04; }
+.sp-blue { background: #dbeafe; color: #1d4ed8; }
+
+/* BENEFITS */
+#benefits { background: var(--ink); color: white; padding: 120px 40px; position: relative; overflow: hidden; }
+.benefits-inner { max-width: 1280px; margin: 0 auto; }
+.ben-header { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-bottom: 72px; align-items: end; }
+.ben-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 6vw, 80px); line-height: 0.95; letter-spacing: 0.01em; color: white; }
+.ben-sub { font-size: 16px; color: rgba(255,255,255,0.4); line-height: 1.75; padding-bottom: 8px; }
+.ben-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255,255,255,0.07); border-left: 1px solid rgba(255,255,255,0.07); }
+.ben-item { padding: 36px 28px; border-right: 1px solid rgba(255,255,255,0.07); border-bottom: 1px solid rgba(255,255,255,0.07); transition: background 0.3s; }
+.ben-item:hover { background: rgba(107,33,232,0.08); }
+.ben-num { font-family: 'Bebas Neue', sans-serif; font-size: 52px; line-height: 1; letter-spacing: 0.02em; color: var(--purple-light); margin-bottom: 10px; }
+.ben-label { font-family: 'Clash Display', sans-serif; font-size: 17px; font-weight: 600; color: white; margin-bottom: 10px; }
+.ben-desc { font-size: 13.5px; color: rgba(255,255,255,0.35); line-height: 1.65; }
+
+/* PRICING */
+#pricing { padding: 120px 40px; max-width: 1280px; margin: 0 auto; }
+.pricing-header { text-align: center; margin-bottom: 64px; }
+.p-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--purple); margin-bottom: 16px; }
+.p-eyebrow::before { content: ''; width: 20px; height: 1.5px; background: var(--purple); }
+.p-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 5.5vw, 76px); line-height: 0.95; letter-spacing: 0.01em; }
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 1000px; margin: 0 auto; }
+.pricing-card { padding: 36px; border-radius: 20px; border: 1px solid var(--border); background: white; transition: all 0.35s ease; position: relative; overflow: hidden; }
+.pricing-card:hover { transform: translateY(-4px); box-shadow: 0 24px 60px rgba(0,0,0,0.07); }
+.pricing-card.featured { background: var(--ink); border-color: var(--ink); color: white; }
+.pricing-card.featured:hover { box-shadow: 0 24px 60px rgba(10,10,10,0.2); }
+.featured-badge { display: inline-block; padding: 3px 12px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--purple); color: white; border-radius: 100px; margin-bottom: 18px; }
+.pc-name { font-size: 14px; font-weight: 600; color: var(--ink-muted); margin-bottom: 8px; }
+.featured .pc-name { color: rgba(255,255,255,0.5); }
+.pc-price { font-family: 'Bebas Neue', sans-serif; font-size: 64px; line-height: 1; letter-spacing: 0.02em; color: var(--ink); margin-bottom: 4px; }
+.featured .pc-price { color: white; }
+.pc-per { font-size: 13px; color: var(--ink-muted); margin-bottom: 24px; }
+.featured .pc-per { color: rgba(255,255,255,0.4); }
+.pc-divider { height: 1px; background: var(--border); margin-bottom: 24px; }
+.featured .pc-divider { background: rgba(255,255,255,0.1); }
+.pc-features { list-style: none; margin-bottom: 28px; display: flex; flex-direction: column; gap: 10px; }
+.pc-features li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--ink-soft); }
+.featured .pc-features li { color: rgba(255,255,255,0.65); }
+.check-icon { width: 18px; height: 18px; flex-shrink: 0; background: var(--purple-pale); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.featured .check-icon { background: rgba(107,33,232,0.3); }
+.check-icon svg { width: 10px; height: 10px; }
+.pc-cta { display: block; text-align: center; padding: 13px; border-radius: 100px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.3s ease; font-family: 'Instrument Sans', sans-serif; }
+.pc-cta-out { border: 1.5px solid var(--border-dark); color: var(--ink); }
+.pc-cta-out:hover { border-color: var(--purple); color: var(--purple); }
+.pc-cta-fill { background: var(--purple); color: white; }
+.pc-cta-fill:hover { background: #5b16d0; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(107,33,232,0.3); }
+
+/* CTA FINAL */
+#cta-final { padding: 80px 40px 120px; max-width: 1280px; margin: 0 auto; }
+.cta-wrap { background: var(--ink); border-radius: 28px; padding: 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; position: relative; overflow: hidden; }
+.cta-wrap::before { content: ''; position: absolute; top: -100px; right: -100px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(107,33,232,0.25), transparent 70%); pointer-events: none; }
+.cta-big { font-family: 'Bebas Neue', sans-serif; font-size: clamp(52px, 5.5vw, 72px); line-height: 0.95; letter-spacing: 0.01em; color: white; }
+.cta-big .pur { color: var(--purple-light); }
+.cta-right-col { display: flex; flex-direction: column; gap: 24px; }
+.cta-sub { font-size: 16px; color: rgba(255,255,255,0.45); line-height: 1.75; }
+.cta-buttons { display: flex; flex-direction: column; gap: 12px; }
+.cta-btn-main { display: inline-flex; align-items: center; justify-content: center; padding: 15px 28px; background: var(--purple); color: white; font-size: 15px; font-weight: 600; border-radius: 100px; text-decoration: none; transition: all 0.3s ease; font-family: 'Instrument Sans', sans-serif; }
+.cta-btn-main:hover { background: #5b16d0; transform: translateY(-2px); box-shadow: 0 12px 30px rgba(107,33,232,0.4); }
+.cta-btn-sec { display: inline-flex; align-items: center; justify-content: center; padding: 15px 28px; border: 1.5px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.7); font-size: 15px; font-weight: 500; border-radius: 100px; text-decoration: none; transition: all 0.3s ease; font-family: 'Instrument Sans', sans-serif; }
+.cta-btn-sec:hover { border-color: rgba(255,255,255,0.35); color: white; }
+.cta-footnote { font-size: 12px; color: rgba(255,255,255,0.25); }
+
+/* FOOTER */
+footer { background: var(--off-white); border-top: 1px solid var(--border); padding: 64px 40px 36px; }
+.footer-inner { max-width: 1280px; margin: 0 auto; }
+.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 48px; padding-bottom: 48px; border-bottom: 1px solid var(--border); margin-bottom: 32px; }
+.f-brand p { font-size: 14px; color: var(--ink-muted); line-height: 1.7; margin-top: 14px; max-width: 240px; }
+.f-col-title { font-family: 'Clash Display', sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin-bottom: 16px; }
+.f-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.f-links a { font-size: 14px; color: var(--ink-muted); text-decoration: none; transition: color 0.2s; }
+.f-links a:hover { color: var(--purple); }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; }
+.f-copy { font-size: 13px; color: var(--ink-faint); }
+.f-socials { display: flex; gap: 10px; }
+.f-social { width: 36px; height: 36px; border: 1px solid var(--border-dark); border-radius: 8px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--ink-muted); font-size: 13px; font-weight: 600; transition: all 0.2s; }
+.f-social:hover { border-color: var(--purple); color: var(--purple); }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.delay-1 { transition-delay: 0.1s; }
+.delay-2 { transition-delay: 0.2s; }
+.delay-3 { transition-delay: 0.3s; }
+.delay-4 { transition-delay: 0.4s; }
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  #hero { grid-template-columns: 1fr; padding-top: 100px; }
+  .hero-right { display: none; }
+  .feat-header { grid-template-columns: 1fr; gap: 24px; }
+  .b-wide, .b-narrow, .b-third { grid-column: span 6; }
+  .modules-list { grid-template-columns: repeat(2, 1fr); }
+  .ben-header { grid-template-columns: 1fr; gap: 24px; }
+  .ben-grid { grid-template-columns: repeat(2, 1fr); }
+  .cta-wrap { grid-template-columns: 1fr; padding: 48px; gap: 40px; }
+  .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+}
+@media (max-width: 768px) {
+  nav { padding: 0 20px; }
+  .nav-links, .btn-text, .btn-outline { display: none; }
+  #hero { padding: 100px 20px 60px; }
+  .b-wide, .b-narrow, .b-third { grid-column: span 12; }
+  #stats-bar { grid-template-columns: 1fr 1fr; padding: 40px 20px; }
+  .stat-block { border-right: none; border-bottom: 1px solid var(--border); padding: 24px 16px; }
+  .stat-block:nth-child(odd) { border-right: 1px solid var(--border); }
+  .uc-grid, .pricing-grid { grid-template-columns: 1fr; }
+  .cta-wrap { padding: 36px 24px; }
+  #features, #modules, #benefits, #usecases, #dashboard, #pricing, #cta-final { padding: 80px 20px; }
+  .dm-kpis { grid-template-columns: 1fr 1fr; }
+  .dm-bottom { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursor-follower"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="logo-hex"><svg viewBox="0 0 18 18" fill="none"><path d="M9 1.5L16.5 5.5V12.5L9 16.5L1.5 12.5V5.5L9 1.5Z" stroke="white" stroke-width="1.5" fill="none"/><circle cx="9" cy="9" r="2.5" fill="white"/></svg></div>
+      <span class="logo-text">Syntora</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features" class="nav-link">Product</a>
+      <a href="#modules" class="nav-link">Modules</a>
+      <a href="#usecases" class="nav-link">Use Cases</a>
+      <a href="#" class="nav-link">Resources</a>
+      <a href="#" class="nav-link">Customer Stories</a>
+    </div>
+    <div class="nav-actions">
+      <a href="#" class="btn-text">Log in</a>
+      <a href="#" class="btn-outline">Book a Call</a>
+      <a href="#" class="btn-filled">Get Started — it's Free</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section style="position:relative; overflow:hidden; background:white;">
+  <div class="hero-bg-circle hbc1"></div>
+  <div class="hero-bg-circle hbc2"></div>
+  <div id="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow"><div class="eyebrow-line"></div>Enterprise ERP Platform</div>
+      <h1 class="hero-headline">BUILT FOR<br>BIG<br><span class="accent">BUILDS.</span></h1>
+      <p class="hero-sub">Enterprise-grade ERP for construction & infrastructure companies. Real-time financial insights, seamless project management, and fully integrated operations — all in one platform.</p>
+      <div class="hero-ctas">
+        <a href="#" class="btn-hero-filled"><span>Get Started — it's Free</span></a>
+        <a href="#" class="btn-hero-ghost">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 5.5l4 2.5-4 2.5v-5z" fill="currentColor"/></svg>
+          Request Demo
+        </a>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-avatars">
+          <div class="trust-avatar av1">B</div>
+          <div class="trust-avatar av2">F</div>
+          <div class="trust-avatar av3">T</div>
+          <div class="trust-avatar av4">K</div>
+        </div>
+        <div class="trust-text">Trusted by <strong>500+ enterprises</strong> across 40+ countries</div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="float-card fc1"><div class="fc-label">Q4 Revenue</div><div class="fc-value">$28.4M</div><div class="fc-change">↑ 12.4% vs last quarter</div></div>
+      <div class="hero-visual-main">
+        <div class="vis-header"><div class="vis-title">Portfolio Overview</div><div class="vis-badge">● LIVE</div></div>
+        <div class="vis-big-num">$28.4M</div>
+        <div class="vis-sub">Total active project value — FY 2025</div>
+        <div class="vis-chart">
+          <div class="vis-bar" style="height:35%"></div><div class="vis-bar" style="height:55%"></div><div class="vis-bar" style="height:42%"></div><div class="vis-bar" style="height:68%"></div><div class="vis-bar" style="height:58%"></div><div class="vis-bar" style="height:82%"></div><div class="vis-bar active" style="height:90%"></div><div class="vis-bar" style="height:75%"></div><div class="vis-bar" style="height:60%"></div><div class="vis-bar" style="height:70%"></div><div class="vis-bar active" style="height:95%"></div><div class="vis-bar" style="height:80%"></div>
+        </div>
+        <div class="vis-metrics">
+          <div class="vis-metric"><div class="vis-metric-val">24</div><div class="vis-metric-label">Active Projects</div></div>
+          <div class="vis-metric"><div class="vis-metric-val">94%</div><div class="vis-metric-label">On Budget</div></div>
+          <div class="vis-metric"><div class="vis-metric-val">$2.1M</div><div class="vis-metric-label">Receivables</div></div>
+        </div>
+      </div>
+      <div class="float-card fc2"><div class="fc-label">Cost Reduction</div><div class="fc-value">40%</div><div class="fc-change">↑ vs. legacy ERP systems</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div id="marquee-strip">
+  <div class="marquee-track">
+    <div class="marquee-item"><div class="marquee-dot"></div>BECHTEL GROUP</div><div class="marquee-item"><div class="marquee-dot"></div>FLUOR CORPORATION</div><div class="marquee-item"><div class="marquee-dot"></div>AECOM</div><div class="marquee-item"><div class="marquee-dot"></div>TURNER CONSTRUCTION</div><div class="marquee-item"><div class="marquee-dot"></div>SKANSKA</div><div class="marquee-item"><div class="marquee-dot"></div>KIEWIT</div><div class="marquee-item"><div class="marquee-dot"></div>VINCI</div><div class="marquee-item"><div class="marquee-dot"></div>BOUYGUES</div><div class="marquee-item"><div class="marquee-dot"></div>HOCHTIEF</div>
+    <div class="marquee-item"><div class="marquee-dot"></div>BECHTEL GROUP</div><div class="marquee-item"><div class="marquee-dot"></div>FLUOR CORPORATION</div><div class="marquee-item"><div class="marquee-dot"></div>AECOM</div><div class="marquee-item"><div class="marquee-dot"></div>TURNER CONSTRUCTION</div><div class="marquee-item"><div class="marquee-dot"></div>SKANSKA</div><div class="marquee-item"><div class="marquee-dot"></div>KIEWIT</div><div class="marquee-item"><div class="marquee-dot"></div>VINCI</div><div class="marquee-item"><div class="marquee-dot"></div>BOUYGUES</div><div class="marquee-item"><div class="marquee-dot"></div>HOCHTIEF</div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div id="stats-bar">
+  <div class="stat-block reveal"><div class="stat-num">500<span>+</span></div><div class="stat-desc">Enterprise clients across construction & infrastructure globally</div></div>
+  <div class="stat-block reveal delay-1"><div class="stat-num">$12<span>B</span></div><div class="stat-desc">Total project value managed through the Syntora platform</div></div>
+  <div class="stat-block reveal delay-2"><div class="stat-num">40<span>%</span></div><div class="stat-desc">Average operational cost reduction reported by enterprise clients</div></div>
+  <div class="stat-block reveal delay-3"><div class="stat-num">99<span>.9%</span></div><div class="stat-desc">Uptime SLA guaranteed across all enterprise infrastructure tiers</div></div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features-container">
+    <div class="feat-header reveal">
+      <div>
+        <div class="feat-eyebrow">Core Platform</div>
+        <div class="feat-title">EVERY<br>TOOL<br>YOU NEED.</div>
+      </div>
+      <p class="feat-right-text">Every module engineered for the precision and scale that construction enterprises require. No compromises, no workarounds — just a platform that works as hard as you do.</p>
+    </div>
+    <div class="bento reveal">
+      <div class="b-card b-wide">
+        <div class="b-tag">Financial Control</div>
+        <div class="b-title">Advanced Financial Intelligence</div>
+        <p class="b-desc">Track project values, receivables, VAT, and full P&L at both project and portfolio level with real-time profitability and multi-currency support.</p>
+        <div class="b-visual">
+          <div class="data-row"><span class="data-label">Q4 Revenue</span><span class="data-value up">$4.2M ↑</span></div>
+          <div class="data-row"><span class="data-label">Receivables Outstanding</span><span class="data-value">$890K</span></div>
+          <div class="data-row"><span class="data-label">VAT Tracked</span><span class="data-value">$218K</span></div>
+          <div class="data-row"><span class="data-label">Profitability YTD</span><span class="data-value up">+24%</span></div>
+          <div class="data-row"><span class="data-label">Cost Overruns</span><span class="data-value warn">2 projects</span></div>
+        </div>
+      </div>
+      <div class="b-card b-narrow">
+        <div class="b-tag blue">Analytics</div>
+        <div class="b-title">Powerful Reporting & Dashboards</div>
+        <p class="b-desc">Fiscal projections, cash flow trends, and KPIs across every project with export-ready boardroom reports.</p>
+        <div class="b-visual">
+          <div class="sparkline">
+            <div class="sp-bar" style="height:35%"></div><div class="sp-bar" style="height:55%"></div><div class="sp-bar" style="height:40%"></div><div class="sp-bar" style="height:70%"></div><div class="sp-bar" style="height:60%"></div><div class="sp-bar hi" style="height:88%"></div><div class="sp-bar hi" style="height:92%"></div><div class="sp-bar hi" style="height:80%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="b-card b-third">
+        <div class="b-tag cyan">Operations</div>
+        <div class="b-title">Integrated Operations</div>
+        <p class="b-desc">HR, payroll, procurement, inventory & fleet management — unified, zero silos.</p>
+        <div class="tag-cloud"><span class="t-chip">HR Portal</span><span class="t-chip">Payroll</span><span class="t-chip">Fleet</span><span class="t-chip">Inventory</span></div>
+      </div>
+      <div class="b-card b-third">
+        <div class="b-tag green">Projects</div>
+        <div class="b-title">Real-Time Project Tracking</div>
+        <p class="b-desc">Milestones, resource allocation, and budget burn — never miss a deadline or overrun again.</p>
+        <div class="tag-cloud"><span class="t-chip">Gantt</span><span class="t-chip">Milestones</span><span class="t-chip">Resources</span><span class="t-chip">Risks</span></div>
+      </div>
+      <div class="b-card b-third">
+        <div class="b-tag">Security</div>
+        <div class="b-title">Enterprise-Grade Security</div>
+        <p class="b-desc">SOC 2 Type II certified. RBAC, full audit logs, and end-to-end encryption across all operations.</p>
+        <div class="tag-cloud"><span class="t-chip">SOC 2</span><span class="t-chip">RBAC</span><span class="t-chip">Audit Log</span><span class="t-chip">SSO</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section id="modules">
+  <div class="modules-header reveal">
+    <div>
+      <div style="display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--purple);margin-bottom:16px;"><span style="width:20px;height:1.5px;background:var(--purple);display:block;"></span>Platform Modules</div>
+      <div class="mh-title">EIGHT<br>MODULES.<br>ONE PLATFORM.</div>
+    </div>
+    <p class="mh-sub">Every module works seamlessly together from day one — no integrations needed, no data silos, no compromises.</p>
+  </div>
+  <div class="modules-list">
+    <div class="module-item reveal"><div class="mod-num">01</div><div class="mod-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-width="1.5"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg></div><div class="mod-name">Project Management</div><div class="mod-desc">Gantt, milestones, resource planning & real-time budget tracking.</div></div>
+    <div class="module-item reveal delay-1"><div class="mod-num">02</div><div class="mod-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2.5" stroke-linecap="round"/></svg></div><div class="mod-name">Financial Accounting</div><div class="mod-desc">Full GL, AP/AR, multi-currency & consolidated financial reporting.</div></div>
+    <div class="module-item reveal delay-2"><div class="mod-num">03</div><div class="mod-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-width="1.5"><path d="M4 6h12M4 10h8M4 14h10" stroke-linecap="round"/></svg></div><div class="mod-name">Procurement & Invoicing</div><div class="mod-desc">PO management, supplier workflows & automated invoice processing.</div></div>
+    <div class="module-item reveal delay-3"><div class="mod-num">04</div><div class="mod-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-width="1.5"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke-linecap="round"/></svg></div><div class="mod-name">HR & Payroll</div><div class="mod-desc">Employee lifecycle, timesheets, payroll automation & labor compliance.</div></div>
+    <div class="module-item reveal"><div class="mod-num">05</div><div class="mod-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-width="1.5"><rect x="3" y="5" width="14" height="11" rx="2"/><path d="M7 5V4a1 1 0 011-1h4a1 1 0 011 1v1" stroke-linecap="round"/></svg></div><div class="mod-name">Inventory Control</div><div class="mod-desc">Real-time stock levels, site allocation & automated reorder triggers.</div></div>
+    <div class="module-item reveal delay-1"><div class="mod-num">06</div><div class="mod-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-width="1.5"><path d="M4 16l4-8 4 4 3-6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="mod-name">Reports & Alerts</div><div class="mod-desc">Custom dashboards, scheduled reports & intelligent threshold alerts.</div></div>
+    <div class="module-item reveal delay-2"><div class="mod-num">07</div><div class="mod-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-width="1.5"><path d="M3 9l7-6 7 6v8a1 1 0 01-1 1H4a1 1 0 01-1-1V9z" stroke-linejoin="round"/></svg></div><div class="mod-name">Contractor Management</div><div class="mod-desc">Subcontractor onboarding, compliance tracking & payment scheduling.</div></div>
+    <div class="module-item reveal delay-3"><div class="mod-num">08</div><div class="mod-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke-width="1.5"><path d="M3 14h14M5 11l2-7h6l2 7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="16" r="1.5" fill="currentColor" stroke="none"/><circle cx="13.5" cy="16" r="1.5" fill="currentColor" stroke="none"/></svg></div><div class="mod-name">Vehicle & Asset Tracking</div><div class="mod-desc">Fleet GPS, maintenance scheduling, depreciation & utilization reports.</div></div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section id="usecases">
+  <div class="usecases-inner">
+    <div class="uc-header reveal"><div class="uc-eyebrow">Use Cases</div><div class="uc-title">BUILT FOR<br>EVERY BUILD.</div></div>
+    <div class="uc-grid">
+      <div class="uc-card reveal"><div class="uc-num">01</div><div class="uc-industry">Civil Infrastructure</div><h3 class="uc-name">Highways, Bridges & Tunnels</h3><p class="uc-desc">Manage multi-phase, multi-contractor megaprojects with real-time budget oversight, government reporting, and compliance workflows built for public sector demands.</p><div class="uc-chips"><span class="uc-chip">Government Compliance</span><span class="uc-chip">Multi-Phase Billing</span><span class="uc-chip">Progress Certificates</span><span class="uc-chip">Retention Tracking</span></div></div>
+      <div class="uc-card reveal delay-1"><div class="uc-num">02</div><div class="uc-industry">Commercial Building</div><h3 class="uc-name">High-Rise & Mixed-Use Development</h3><p class="uc-desc">Track complex commercial builds from initial tender through handover. Manage all trades, materials, and owner billing from a single unified platform.</p><div class="uc-chips"><span class="uc-chip">Subcontractor Portal</span><span class="uc-chip">Draw Schedules</span><span class="uc-chip">Owner Billing</span><span class="uc-chip">RFI Management</span></div></div>
+      <div class="uc-card reveal"><div class="uc-num">03</div><div class="uc-industry">Energy & Industrial</div><h3 class="uc-name">Power Plants & Industrial Facilities</h3><p class="uc-desc">Purpose-built for EPCM contractors and energy developers. Handle complex procurement, specialized labor, and multi-jurisdiction compliance with precision.</p><div class="uc-chips"><span class="uc-chip">EPCM Workflows</span><span class="uc-chip">Asset Register</span><span class="uc-chip">HSSE Compliance</span><span class="uc-chip">CapEx Tracking</span></div></div>
+      <div class="uc-card reveal delay-1"><div class="uc-num">04</div><div class="uc-industry">Real Estate Development</div><h3 class="uc-name">Residential & Mixed-Use Projects</h3><p class="uc-desc">From land acquisition through unit sales, manage your full development lifecycle. Integrate construction costs, sales pipeline, and investor reporting seamlessly.</p><div class="uc-chips"><span class="uc-chip">Development Appraisal</span><span class="uc-chip">Unit Sales Tracking</span><span class="uc-chip">Investor Reports</span><span class="uc-chip">Drawdown Management</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <div class="dash-header-text reveal">
+    <div class="dash-eyebrow">Platform Preview</div>
+    <div class="dash-title">SEE IT IN ACTION.</div>
+  </div>
+  <div class="dash-frame reveal">
+    <div class="dash-frame-inner">
+      <div class="dash-topbar">
+        <div class="dash-dots"><div class="dash-dot dd-red"></div><div class="dash-dot dd-yellow"></div><div class="dash-dot dd-green"></div></div>
+        <div class="dash-url">app.syntora.io/dashboard</div>
+        <div style="width:60px;"></div>
+      </div>
+      <div class="dash-layout">
+        <div class="dash-sidebar">
+          <div class="ds-logo">Syntora</div>
+          <div class="ds-nav-item active"><div class="ds-nav-dot"></div>Overview</div>
+          <div class="ds-nav-item"><div style="width:7px;height:7px;border-radius:50%;background:var(--border-dark);flex-shrink:0;"></div>Projects</div>
+          <div class="ds-nav-item"><div style="width:7px;height:7px;border-radius:50%;background:var(--border-dark);flex-shrink:0;"></div>Finance</div>
+          <div class="ds-nav-item"><div style="width:7px;height:7px;border-radius:50%;background:var(--border-dark);flex-shrink:0;"></div>Procurement</div>
+          <div class="ds-nav-item"><div style="width:7px;height:7px;border-radius:50%;background:var(--border-dark);flex-shrink:0;"></div>HR & Payroll</div>
+          <div class="ds-nav-item"><div style="width:7px;height:7px;border-radius:50%;background:var(--border-dark);flex-shrink:0;"></div>Reports</div>
+        </div>
+        <div class="dash-main-area">
+          <div class="dm-top">
+            <div class="dm-page-title">Command Center</div>
+            <div class="dm-actions"><div class="dm-btn dm-btn-out">Export</div><div class="dm-btn dm-btn-fill">+ New Project</div></div>
+          </div>
+          <div class="dm-kpis">
+            <div class="dm-kpi"><div class="dm-kpi-val">$28.4M</div><div class="dm-kpi-lbl">Portfolio Value</div><div class="dm-kpi-chg up">↑ 12.4% vs LQ</div></div>
+            <div class="dm-kpi"><div class="dm-kpi-val">24</div><div class="dm-kpi-lbl">Active Projects</div><div class="dm-kpi-chg up">↑ 3 new this month</div></div>
+            <div class="dm-kpi"><div class="dm-kpi-val">$2.1M</div><div class="dm-kpi-lbl">Receivables</div><div class="dm-kpi-chg dn">$340K overdue</div></div>
+            <div class="dm-kpi"><div class="dm-kpi-val">94.2%</div><div class="dm-kpi-lbl">Budget Compliance</div><div class="dm-kpi-chg up">↑ 2.1% MoM</div></div>
+          </div>
+          <div class="dm-bottom">
+            <div class="dm-chart-box">
+              <div class="dm-box-title">Revenue vs. Expenditure — 2025</div>
+              <svg width="100%" viewBox="0 0 400 100" preserveAspectRatio="none" height="100">
+                <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b21e8" stop-opacity="0.12"/><stop offset="100%" stop-color="#6b21e8" stop-opacity="0"/></linearGradient></defs>
+                <line x1="0" y1="25" x2="400" y2="25" stroke="#e5e5e5" stroke-width="1"/>
+                <line x1="0" y1="50" x2="400" y2="50" stroke="#e5e5e5" stroke-width="1"/>
+                <line x1="0" y1="75" x2="400" y2="75" stroke="#e5e5e5" stroke-width="1"/>
+                <path d="M0 75 C33 65, 66 50, 100 42 C133 34, 166 48, 200 35 C233 22, 266 28, 300 18 C333 8, 366 12, 400 8 L400 100 L0 100 Z" fill="url(#rg)"/>
+                <path d="M0 75 C33 65, 66 50, 100 42 C133 34, 166 48, 200 35 C233 22, 266 28, 300 18 C333 8, 366 12, 400 8" fill="none" stroke="#6b21e8" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M0 85 C33 78, 66 68, 100 62 C133 56, 166 64, 200 55 C233 46, 266 52, 300 44 C333 36, 366 38, 400 32" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 3"/>
+                <circle cx="400" cy="8" r="4" fill="#6b21e8"/>
+              </svg>
+              <div style="display:flex;gap:16px;margin-top:10px;">
+                <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-muted);"><div style="width:12px;height:2.5px;background:#6b21e8;border-radius:2px;"></div> Revenue</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-muted);"><div style="width:12px;height:2px;background:#93c5fd;border-radius:2px;"></div> Expenditure</div>
+              </div>
+            </div>
+            <div class="dm-list-box">
+              <div class="dm-box-title">Active Projects</div>
+              <div class="dm-project-row"><div><div class="dm-proj-name">Burj Phase III</div><div class="dm-proj-pct">73% complete</div></div><span class="status-pill sp-green">On Track</span></div>
+              <div class="dm-project-row"><div><div class="dm-proj-name">Metro Link East</div><div class="dm-proj-pct">41% complete</div></div><span class="status-pill sp-yellow">Review</span></div>
+              <div class="dm-project-row"><div><div class="dm-proj-name">Harbor Bridge</div><div class="dm-proj-pct">12% complete</div></div><span class="status-pill sp-green">On Track</span></div>
+              <div class="dm-project-row"><div><div class="dm-proj-name">NEOM Phase II</div><div class="dm-proj-pct">8% complete</div></div><span class="status-pill sp-blue">Tendering</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section id="benefits">
+  <div class="benefits-inner">
+    <div class="ben-header reveal">
+      <div class="ben-title">WHY<br>SYNTORA<br>WINS.</div>
+      <p class="ben-sub">We don't just replace your ERP. We give your enterprise an operational advantage that compounds over time — in efficiency, visibility, and control.</p>
+    </div>
+    <div class="ben-grid">
+      <div class="ben-item reveal"><div class="ben-num">SOC2</div><div class="ben-label">Enterprise Security</div><p class="ben-desc">SOC 2 Type II certified with end-to-end encryption, role-based access controls, and full audit trail across all operations.</p></div>
+      <div class="ben-item reveal delay-1"><div class="ben-num">&lt;200ms</div><div class="ben-label">Lightning Performance</div><p class="ben-desc">Global CDN infrastructure with sub-200ms response times, even across the most complex datasets and concurrent users.</p></div>
+      <div class="ben-item reveal delay-2"><div class="ben-num">40%</div><div class="ben-label">Cost Reduction</div><p class="ben-desc">Average 40% reduction in operational overhead reported by enterprise customers in their first year on Syntora.</p></div>
+      <div class="ben-item reveal delay-3"><div class="ben-num">24/7</div><div class="ben-label">Expert Support</div><p class="ben-desc">Dedicated implementation team, 24/7 SLA-backed support, and a named customer success manager for every enterprise client.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="pricing-header reveal"><div class="p-eyebrow">Pricing</div><div class="p-title">SIMPLE.<br>TRANSPARENT.</div></div>
+  <div class="pricing-grid">
+    <div class="pricing-card reveal">
+      <div class="pc-name">Starter</div><div class="pc-price">$99</div><div class="pc-per">per month · up to 5 projects</div><div class="pc-divider"></div>
+      <ul class="pc-features">
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#6b21e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Project Management (5 projects)</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#6b21e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Financial Accounting</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#6b21e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Basic Reporting</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#6b21e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Procurement Module</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#6b21e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Email Support</li>
+      </ul>
+      <a href="#" class="pc-cta pc-cta-out">Get Started Free</a>
+    </div>
+    <div class="pricing-card featured reveal delay-1">
+      <div class="featured-badge">Most Popular</div>
+      <div class="pc-name">Professional</div><div class="pc-price">$299</div><div class="pc-per">per month · unlimited projects</div><div class="pc-divider"></div>
+      <ul class="pc-features">
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Unlimited Projects</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Full Financial Suite</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Advanced Analytics</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>HR & Payroll Module</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Inventory Control</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Contractor Management</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Priority Support</li>
+      </ul>
+      <a href="#" class="pc-cta pc-cta-fill">Start Free Trial</a>
+    </div>
+    <div class="pricing-card reveal delay-2">
+      <div class="pc-name">Enterprise</div><div class="pc-price" style="font-size:52px;">Custom</div><div class="pc-per">tailored to your scale</div><div class="pc-divider"></div>
+      <ul class="pc-features">
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#6b21e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Everything in Professional</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#6b21e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Dedicated Infrastructure</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#6b21e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Custom Integrations</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#6b21e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Multi-entity Support</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#6b21e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Named CSM & SLA</li>
+        <li><span class="check-icon"><svg viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#6b21e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>24/7 Phone Support</li>
+      </ul>
+      <a href="#" class="pc-cta pc-cta-out">Book a Discovery Call</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta-final">
+  <div class="cta-wrap reveal">
+    <div class="cta-big">NEVER LOSE<br>CONTROL OF<br>A <span class="pur">PROJECT</span><br>AGAIN.</div>
+    <div class="cta-right-col">
+      <p class="cta-sub">Join 500+ construction enterprises running their entire operations on Syntora. Use it free as long as you like, or unlock the full platform with any paid plan.</p>
+      <div class="cta-buttons">
+        <a href="#" class="cta-btn-main">Get Started — it's Free</a>
+        <a href="#" class="cta-btn-sec">Request Enterprise Demo →</a>
+      </div>
+      <p class="cta-footnote">No credit card required. Setup in under 10 minutes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="f-brand">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:32px;height:32px;background:var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 18 18" fill="none" width="18" height="18"><path d="M9 1.5L16.5 5.5V12.5L9 16.5L1.5 12.5V5.5L9 1.5Z" stroke="white" stroke-width="1.5" fill="none"/><circle cx="9" cy="9" r="2.5" fill="white"/></svg></div>
+          <span style="font-family:'Clash Display',sans-serif;font-weight:600;font-size:17px;letter-spacing:-0.02em;">Syntora</span>
+        </div>
+        <p>Design better digital operations with Syntora. Enterprise ERP for the world's infrastructure builders.</p>
+      </div>
+      <div><div class="f-col-title">Product</div><ul class="f-links"><li><a href="#">Overview</a></li><li><a href="#">Modules</a></li><li><a href="#">Integrations</a></li><li><a href="#">Changelog</a></li><li><a href="#">Roadmap</a></li></ul></div>
+      <div><div class="f-col-title">Use Cases</div><ul class="f-links"><li><a href="#">Civil Infrastructure</a></li><li><a href="#">Commercial Building</a></li><li><a href="#">Energy & Industrial</a></li><li><a href="#">Real Estate</a></li></ul></div>
+      <div><div class="f-col-title">Resources</div><ul class="f-links"><li><a href="#">Documentation</a></li><li><a href="#">Help Center</a></li><li><a href="#">Blog</a></li><li><a href="#">Case Studies</a></li><li><a href="#">Webinars</a></li></ul></div>
+      <div><div class="f-col-title">Legal</div><ul class="f-links"><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li><li><a href="#">Security</a></li><li><a href="#">Compliance</a></li><li><a href="#">Contact</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <div class="f-copy">© Syntora 2024–2026. All rights reserved.</div>
+      <div class="f-socials"><a href="#" class="f-social">𝕏</a><a href="#" class="f-social">in</a><a href="#" class="f-social">G</a></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const cursor = document.getElementById('cursor');
+const follower = document.getElementById('cursor-follower');
+let mouseX = 0, mouseY = 0, follX = 0, follY = 0;
+document.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursor.style.left = mouseX - 5 + 'px';
+  cursor.style.top = mouseY - 5 + 'px';
+});
+function animateFollower() {
+  follX += (mouseX - follX) * 0.1;
+  follY += (mouseY - follY) * 0.1;
+  follower.style.left = follX - 18 + 'px';
+  follower.style.top = follY - 18 + 'px';
+  requestAnimationFrame(animateFollower);
+}
+animateFollower();
+document.querySelectorAll('a, button, .module-item, .uc-card, .b-card, .stat-block').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform = 'scale(2.5)'; follower.style.transform = 'scale(1.5)'; follower.style.opacity = '0.25'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform = 'scale(1)'; follower.style.transform = 'scale(1)'; follower.style.opacity = '0.5'; });
+});
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 10); });
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+document.querySelectorAll('.btn-hero-filled, .cta-btn-main, .pc-cta-fill').forEach(btn => {
+  btn.addEventListener('mousemove', (e) => {
+    const r = btn.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width/2;
+    const y = e.clientY - r.top - r.height/2;
+    btn.style.transform = `translate(${x*0.15}px, ${y*0.15}px)`;
+  });
+  btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+});
+</script>
+</body>
+</html>
